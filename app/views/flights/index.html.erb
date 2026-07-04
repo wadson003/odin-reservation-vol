@@ -1,0 +1,90 @@
+<h1>Rechercher un vol</h1>
+
+<%= form_with url: flights_path, method: :get, local: true do |f| %>
+  <div>
+    <%= f.label :departure_id, "Aéroport de départ :" %>
+    <%= f.select :departure_id, options_for_select(@airport_options, params[:departure_id]), include_blank: "Sélectionnez" %>
+  </div>
+
+  <div>
+    <%= f.label :arrival_id, "Aéroport d'arrivée :" %>
+    <%= f.select :arrival_id, options_for_select(@airport_options, params[:arrival_id]), include_blank: "Sélectionnez" %>
+  </div>
+
+  <div>
+    <%= f.label :passengers, "Nombre de passagers :" %>
+    <%= f.select :passengers, options_for_select((1..4).to_a, params[:passengers]) %>
+  </div>
+
+  <div>
+    <%= f.label :date, "Date du vol :" %>
+    <%= f.select :date, options_for_select(@flight_dates, params[:date]), include_blank: "Sélectionnez une date" %>
+  </div>
+
+  <%= f.submit "Rechercher", name: nil %>
+<% end %>
+
+<hr>
+
+<h2>Résultats de la recherche</h2>
+<% if @flights.any? %>
+  <ul>
+    <% @flights.each do |flight| %>
+      <li>
+        Vol #<%= flight.id %> : <%= flight.departure_airport.code %> -> <%= flight.arrival_airport.code %> 
+        le <%= flight.start_datetime.strftime("%d/%m/%Y à %H:%M") %> 
+        (Durée : <%= flight.flight_duration %> min)
+      </li>
+    <% end %>
+  </ul>
+<% elsif params[:departure_id].present? %>
+  <p>Aucun vol trouvé pour cette recherche.</p>
+<% end %>
+
+<hr>
+
+<h2>Résultats de la recherche</h2>
+
+<% if @flights.nil? %>
+  <p>Veuillez sélectionner vos critères de voyage.</p>
+<% elsif @flights.any? %>
+
+  <%= form_with url: new_booking_path, method: :get, local: true do |f| %>
+    
+
+    <%= hidden_field_tag :num_tickets, params[:passengers] %>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Sélection</th>
+          <th>Vol #</th>
+          <th>Départ</th>
+          <th>Arrivée</th>
+          <th>Date & Heure</th>
+          <th>Durée</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @flights.each do |flight| %>
+          <tr>
+            <td>
+              <%= radio_button_tag :flight_id, flight.id, false, required: true %>
+            </td>
+            <td><%= flight.id %></td>
+            <td><%= flight.departure_airport.code %></td>
+            <td><%= flight.arrival_airport.code %></td>
+            <td><%= flight.start_datetime.strftime("%d/%m/%Y à %H:%M") %></td>
+            <td><%= flight.flight_duration %> min</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <br>
+    <%= f.submit "Procéder à la réservation", class: "btn-submit" %>
+  <% end %>
+
+<% else %>
+  <p>Aucun vol disponible pour cette date ou ce trajet. Essayez une autre combinaison !</p>
+<% end %>

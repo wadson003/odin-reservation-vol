@@ -1,0 +1,36 @@
+<h1>Finaliser votre réservation</h1>
+
+<div class="flight-summary">
+  <h3>Détails du vol sélectionné :</h3>
+  <p><strong>Trajet :</strong> <%= @flight.departure_airport.code %> ➔ <%= @flight.arrival_airport.code %></p>
+  <p><strong>Date et heure de départ :</strong> <%= @flight.start_datetime.strftime("%d/%m/%Y à %H:%M") %></p>
+  <p><strong>Durée du vol :</strong> <%= @flight.flight_duration %> minutes</p>
+</div>
+
+<hr>
+
+<%= form_with model: @booking, local: true do |f| %>
+  <%= f.hidden_field :flight_id %>
+
+  <h2>Informations des passagers</h2>
+
+  <%= f.fields_for :passengers do |passenger_form| %>
+    <fieldset style="margin-bottom: 20px; padding: 15px;">
+      <legend>Passager #<%= passenger_form.index + 1 %></legend>
+      
+      <div>
+        <%= passenger_form.label :name, "Nom complet :" %>
+        <%= passenger_form.text_field :name, required: true %>
+      </div>
+
+      <br>
+
+      <div>
+        <%= passenger_form.label :email, "Adresse e-mail :" %>
+        <%= passenger_form.email_field :email, required: true %>
+      </div>
+    </fieldset>
+  <% end %>
+
+  <%= f.submit "Confirmer et Réserver", class: "btn-success" %>
+<% end %>

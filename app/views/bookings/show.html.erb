@@ -1,0 +1,20 @@
+<h1>Confirmation de Réservation</h1>
+
+<p style="color: green; font-weight: bold;"><%= notice %></p>
+
+<div class="booking-confirmation">
+  <p><strong>Numéro de réservation :</strong> #<%= @booking.id %></p>
+  <p><strong>Vol :</strong> <%= @booking.flight.departure_airport.code %> vers <%= @booking.flight.arrival_airport.code %></p>
+  <p><strong>Départ :</strong> <%= @booking.flight.start_datetime.strftime("%d/%m/%Y à %H:%M") %></p>
+</div>
+
+<h3>Liste des passagers enregistrés :</h3>
+<ul>
+  <% @booking.passengers.each do |passenger| %>
+    <li>
+      <strong><%= passenger.name %></strong> (<%= passenger.email %>)
+    </li>
+  <% end %>
+</ul>
+
+<%= link_to "Retour à l'accueil", root_path %>
