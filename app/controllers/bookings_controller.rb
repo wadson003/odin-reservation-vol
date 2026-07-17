@@ -1,10 +1,16 @@
 
 class BookingsController < ApplicationController
   def new
+    if params[:flight_id].blank?
+      flash[:danger] = "Veuillez selectionner un vol."
+      redirect_to root_path and return
+    end
+
     @flight = Flight.find(params[:flight_id])
     @booking = Booking.new(flight_id: @flight.id)
 
-    num_tickets = params[:num_tickets].to_i
+    num_tickets = (params[:num_tickets] || params[:passengers]).to_i
+    num_tickets = 1 if num_tickets <= 0
 
     num_tickets.times { @booking.passengers.build }
   end
@@ -13,6 +19,9 @@ class BookingsController < ApplicationController
     @booking = Booking.new(booking_params)
 
     if @booking.save
+      @booking.passengers.each do |passenger|
+        PassengerMailer.confirmation_email(passenger).deliver_later
+      end
 
       redirect_to booking_path(@booking), notice: "Votre réservation a été validée avec succès !"
     else

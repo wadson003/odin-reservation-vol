@@ -42,16 +42,14 @@
 <% end %>
 
 <hr>
-
 <h2>Résultats de la recherche</h2>
 
 <% if @flights.nil? %>
   <p>Veuillez sélectionner vos critères de voyage.</p>
 <% elsif @flights.any? %>
 
-  <%= form_with url: new_booking_path, method: :get, local: true do |f| %>
-    
-
+  <%= form_with url: new_booking_path, method: :get, local: true, data: {turbo: false} do |f| %>
+    <%# On transmet le nombre de passagers à la page suivante %>
     <%= hidden_field_tag :num_tickets, params[:passengers] %>
 
     <table>
@@ -65,11 +63,13 @@
           <th>Durée</th>
         </tr>
       </thead>
+
       <tbody>
         <% @flights.each do |flight| %>
           <tr>
             <td>
-              <%= radio_button_tag :flight_id, flight.id, false, required: true %>
+              <%# Correction du bouton radio : il transmet l'id du vol sélectionné %>
+              <%= f.radio_button :flight_id, flight.id, required: true %>
             </td>
             <td><%= flight.id %></td>
             <td><%= flight.departure_airport.code %></td>
@@ -82,9 +82,10 @@
     </table>
 
     <br>
+    <%# Le bouton de soumission bien placé avant la fermeture du formulaire %>
     <%= f.submit "Procéder à la réservation", class: "btn-submit" %>
   <% end %>
 
 <% else %>
-  <p>Aucun vol disponible pour cette date ou ce trajet. Essayez une autre combinaison !</p>
+  <p>Aucun vol disponible pour cette date ou ce trajet. Essayez une autre combinaison.</p>
 <% end %>

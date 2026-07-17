@@ -1,0 +1,33 @@
+<h1>Détails de la réservation</h1>
+
+<h3>Vol sélectionné :</h3>
+<p>
+  <strong>Trajet :</strong> <%= @flight.departure_airport.code %> ➔ <%= @flight.arrival_airport.code %><br>
+  <strong>Date :</strong> <%= @flight.start_datetime.strftime("%d/%m/%Y à %H:%M") %>
+</p>
+
+<h2>Informations des passagers</h2>
+
+<%= form_with model: @booking, local: true do |f| %>
+  <%# On passe discrètement l'id du vol choisi %>
+  <%= f.hidden_field :flight_id, value: @flight.id %>
+
+  <%# Génère automatiquement des champs pour chaque passager calculé par le contrôleur %>
+  <%= f.fields_for :passengers do |passenger_form| %>
+    <fieldset style="margin-bottom: 20px; padding: 10px;">
+      <legend>Passager</legend>
+      
+      <div>
+        <%= passenger_form.label :name, "Nom complet :" %>
+        <%= passenger_form.text_field :name, required: true %>
+      </div>
+
+      <div style="margin-top: 10px;">
+        <%= passenger_form.label :email, "Adresse e-mail :" %>
+        <%= passenger_form.email_field :email, required: true %>
+      </div>
+    </fieldset>
+  <% end %>
+
+  <%= f.submit "Confirmer et réserver les billets", class: "btn-submit" %>
+<% end %>
